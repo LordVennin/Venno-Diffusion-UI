@@ -16,7 +16,6 @@ import base64
 import datetime
 import io
 import os
-import re
 import threading
 import time
 import uuid
@@ -42,7 +41,6 @@ _one_at_a_time = threading.Lock()  # upscales take turns: they share the loaded 
 _cache_lock = threading.Lock()
 _loaded: dict = {}  # path → spandrel descriptor (one at a time; apart from hires fix's copy)
 TASKS: "dict[str, Task]" = {}
-_save_lock = threading.Lock()
 
 
 class Cancelled(Exception):
@@ -129,16 +127,10 @@ def to_png(image: Image.Image, text: dict[str, str], note: str) -> bytes:
 
 
 def save(png: bytes, folder: str, name: str) -> str:
-    """folder/<date>/<number>-<name>.png"""
-    folder = os.path.join(folder, datetime.date.today().isoformat())
-    os.makedirs(folder, exist_ok=True)
-    safe = re.sub(r"[^\w.-]+", "_", name)[:60] or "upscale"
-    with _save_lock:
-        numbers = [int(m.group(1)) for f in os.listdir(folder) if (m := re.match(r"(\d+)-", f))]
-        path = os.path.join(folder, f"{(max(numbers) + 1) if numbers else 0:05d}-{safe}.png")
-        with open(path, "wb") as f:
-            f.write(png)
-    return path
+    """folder/<date>/<date and time>-<upscaler>.png (venno/pipeline/filenames.py: never overwrites a file)"""
+    from .filenames import write_new
+
+    return write_new(os.path.join(folder, datetime.date.today().isoformat()), name or "upscale", png)
 
 
 @dataclass

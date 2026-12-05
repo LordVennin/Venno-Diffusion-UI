@@ -17,6 +17,9 @@ shows the sections newer than the installed version.
   tabs with Send to / Use as input.
 - Venno MOSS's Image Info tab has Venno's layout and also reads pictures from Venno, Forge and A1111 (prompt,
   negative prompt, seed and size carry over).
+- Saved pictures (Venno and Venno MOSS) are named by date and time as Forge's `[datetime]` does, then the seed:
+  `20261205143012-1234567.png` (the upscaler's name for the Upscale tab). A name is never reused, so no file is overwritten
+  (Venno MOSS counted the files in the folder, so after deleting some it could overwrite newer pictures).
 - **Upscale tab** (Venno and Venno MOSS): a picture through an upscaler model from the upscaler folder (`models/ESRGAN`), with
   Scale by, Tile size and **CPU mode**, which keeps the whole upscale on the processor (no VRAM; runs while pictures are
   being generated). Results keep the picture's settings; *Send to Upscale* on the result of every generation tab.

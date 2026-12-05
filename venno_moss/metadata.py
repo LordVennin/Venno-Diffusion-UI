@@ -73,13 +73,11 @@ def png_bytes(image: Image.Image, info: str, settings: str) -> bytes:
 
 
 def save(png: bytes, seed: int, sub: str = "") -> str:
-    folder = os.path.join(config.outputs_path(), time.strftime("%Y-%m-%d"), sub)
-    os.makedirs(folder, exist_ok=True)
-    n = len([f for f in os.listdir(folder) if f.endswith(".png")])
-    path = os.path.join(folder, f"{n:05d}-{seed}.png")
-    with open(path, "wb") as f:
-        f.write(png)
-    return path
+    """outputs/moss/<date>/[sub/]<date and time>-<seed>.png, as Forge's [datetime] names files
+    (venno/pipeline/filenames.py: never overwrites a file, also not after files were deleted)."""
+    from venno.pipeline.filenames import write_new
+
+    return write_new(os.path.join(config.outputs_path(), time.strftime("%Y-%m-%d"), sub), seed, png)
 
 
 _FIELD = re.compile(r'\s*(\w[\w \-/]*):\s*("(?:\\.|[^\\"])+"|[^,]*)(?:,|$)')

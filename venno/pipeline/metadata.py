@@ -6,15 +6,12 @@ import datetime
 import io
 import json
 import os
-import re
-import threading
 
 from PIL import Image, PngImagePlugin
 
 from venno.version import VERSION as _VERSION
 
 VERSION = f"venno {_VERSION}"  # the "Version" field of saved pictures
-_save_lock = threading.Lock()
 
 
 def infotext(prompt: str, negative: str, params: dict) -> str:
@@ -50,13 +47,13 @@ def outputs_root() -> str:
 
 
 def save(image: Image.Image, info: str, mode: str, seed: int) -> str:
-    """mode: txt2img / img2img → outputs/<mode>-images/<date>/; txt2img-grids → outputs/txt2img-grids/<date>/"""
+    """mode: txt2img / img2img → outputs/<mode>-images/<date>/; txt2img-grids → outputs/txt2img-grids/<date>/.
+    Named by the date and time as Forge's [datetime] (20261205143012-<seed>.png); never overwrites a file."""
+    from .filenames import write_new
+
     folder = os.path.join(outputs_root(), mode if mode.endswith("-grids") else f"{mode}-images", datetime.date.today().isoformat())
-    os.makedirs(folder, exist_ok=True)
     pnginfo = PngImagePlugin.PngInfo()
     pnginfo.add_text("parameters", info)
-    with _save_lock:
-        numbers = [int(m.group(1)) for f in os.listdir(folder) if (m := re.match(r"(\d+)-", f))]
-        path = os.path.join(folder, f"{(max(numbers) + 1) if numbers else 0:05d}-{seed}.png")
-        image.save(path, pnginfo=pnginfo)
-    return path
+    buf = io.BytesIO()
+    image.save(buf, format="PNG", pnginfo=pnginfo)
+    return write_new(folder, seed, buf.getvalue())

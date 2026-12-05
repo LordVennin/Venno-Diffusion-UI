@@ -3,6 +3,7 @@
 import base64
 import io
 import os
+import re
 import time
 
 import numpy as np
@@ -64,7 +65,7 @@ def test_upscale_keeps_settings_and_saves(model, tmp_path):
     assert out.size == (192, 128)
     assert out.info["parameters"] == "a fox\nSteps: 8, Seed: 7, Size: 96x64, Postprocess upscale by: 2, Postprocess upscaler: 2x-Tiny"
     assert out.info["venno"] == '{"seed": 7}' and out.info["upscale"].endswith("2x-Tiny")
-    assert os.path.isfile(task.saved) and os.path.basename(task.saved) == "00000-2x-Tiny.png" and task.req.source == b""
+    assert os.path.isfile(task.saved) and re.fullmatch(r"\d{14}-2x-Tiny\.png", os.path.basename(task.saved)) and task.req.source == b""
 
     # a picture without settings gets none invented; scale 3 with a 2× model: two passes, then down to the size asked for
     task = run(model, picture(), scale=3)
